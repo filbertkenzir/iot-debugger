@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IoT Debugger</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#fff;--panel:#f5f7fa;--ink:#141c2c;--muted:#596579;--line:#dce2eb;--blue:#2456e6;--soft:#e8efff}
+body.dark{--bg:#14181f;--panel:#1c222d;--ink:#f2f6ff;--muted:#abb9ce;--line:#364152;--blue:#91b4ff;--soft:#23365c}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Segoe UI",sans-serif}
+button,textarea{font:inherit;color:inherit;background:none;border:none}
+button{display:flex;align-items:center;gap:10px;padding:10px;cursor:pointer;border-radius:9px;transition:background .16s}
+button:hover{background:var(--soft)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+aside{position:fixed;inset:0 auto 0 0;width:254px;background:var(--panel);border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;z-index:4}
+.brand{font-size:20px;font-weight:650;letter-spacing:-.7px;display:flex;align-items:center;gap:10px;padding:0 7px}
+.mark{display:flex;align-items:center;justify-content:center;gap:3px;background:#2456e6;width:34px;height:34px;border-radius:10px}
+.mark i{width:3px;background:white;height:10px;border-radius:2px}.mark i:nth-child(2){height:21px}.mark i:nth-child(3){height:15px}
+#fresh{margin:31px 0;background:var(--bg);box-shadow:0 1px 3px #1231;border:1px solid var(--line);font-weight:600}
+#fresh:hover{border-color:var(--blue)}
+b{font-size:21px;line-height:1;font-weight:400}
+small{font-size:13px;color:var(--muted)}
+aside small{margin:0 10px 9px;font-weight:600}
+#history{overflow:auto;flex:1}
+#history button{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;width:100%;text-align:left;font-size:14px}
+[aria-current=true]{color:var(--blue);background:var(--soft)}
+#theme{border-top:1px solid var(--line);border-radius:0;padding-top:17px}
+main{margin-left:254px;min-height:100dvh;display:flex;flex-direction:column}
+header{display:none}
+.center{width:min(720px,90%);margin:auto;padding:40px 0}
+h1{font-size:clamp(34px,4vw,52px);line-height:1.12;font-weight:600;letter-spacing:-.055em;margin:20px 0 30px;text-align:center}
+#wave{height:78px;display:flex;justify-content:center;align-items:center;gap:4px;color:var(--blue)}
+#wave i{width:4px;border-radius:4px;background:currentColor;transition:transform .2s}
+form{border:1px solid var(--line);border-radius:21px;padding:17px;background:var(--bg);box-shadow:0 8px 30px #243c6b0d,0 2px 5px #243c6b08}
+form:focus-within{border-color:var(--blue)}
+textarea{width:100%;resize:none;display:block;outline:0!important;padding:2px 4px;font-size:17px;max-height:180px}
+textarea::placeholder{color:var(--muted)}
+.row{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-left:4px}
+#send{background:#2456e6;color:white;width:42px;height:42px;border-radius:13px;justify-content:center;font-size:25px}
+#send:hover{background:#173fc3}
+#send:disabled{opacity:.55}
+nav{margin:27px 4px 0}
+nav button{width:100%;padding:13px 7px;text-align:left;border-radius:0;border-bottom:1px solid var(--line)}
+nav span{font:13px Consolas,monospace;width:80px;color:var(--blue);flex-shrink:0}
+nav b{margin-left:auto;color:var(--muted)}
+footer{text-align:center;padding:14px;font-size:12px;color:var(--muted)}
+article{margin:24px 0;overflow-wrap:anywhere;white-space:pre-wrap;font-size:16px;line-height:1.75}
+.user{margin-left:auto;background:var(--soft);border-radius:17px 17px 3px 17px;padding:10px 16px;width:fit-content;max-width:90%}
+article small{display:block;color:var(--blue);font-weight:600;margin-bottom:8px}
+a{display:inline-block;color:var(--blue);margin:14px 0 5px;font-size:14px}
+details{color:var(--muted);font-size:14px}summary{cursor:pointer}
+code{font:14px Consolas,monospace;background:var(--panel);padding:2px 5px}
+.active .center{margin:0 auto;flex:1;display:flex;flex-direction:column;padding:10px 0}
+.active section,.active nav,.active footer{display:none}
+#chat{flex:1}
+.active .compose{position:sticky;bottom:0;background:var(--bg);padding:12px 0}
+.active textarea{height:38px}
+#shade{display:none}
+@media(max-width:800px){
+aside{display:none}.open aside{display:flex}.open #shade{display:block;position:fixed;inset:0;background:#101b3540;z-index:3}
+main{margin:0}header{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;border-bottom:1px solid var(--line);font-weight:600}
+.center{padding:24px 0}nav span{width:55px}nav button{font-size:14px}form{padding:12px}.row small{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<aside><div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>IoT Debugger</div>
+<button id="fresh"><b>＋</b>Chat baru</button><small>Riwayat sesi</small><div id="history"></div>
+<button id="theme"></button></aside>
+<button id="shade" aria-label="Tutup menu"></button>
+<main><header><button id="menu" aria-label="Buka menu">☰</button>IoT Debugger<button id="plus" aria-label="Chat baru">＋</button></header>
+<div class="center">
+<section><div id="wave" aria-hidden="true"></div><h1>Apa yang bermasalah?</h1></section>
+<div id="chat" aria-live="polite"></div>
+<div class="compose"><form>
+<textarea rows="2" maxlength="800" aria-label="Pertanyaan" placeholder="Ceritakan gejala atau tempel pesan error…" required></textarea>
+<div class="row"><small>Jangan sertakan sandi atau API key.</small><button id="send" aria-label="Kirim pertanyaan">↑</button></div></form></div>
+<nav aria-label="Contoh pertanyaan">
+<button><span>ESP32</span>Kenapa ESP32 gagal terhubung ke Wi-Fi?<b>↗</b></button>
+<button><span>DHT22</span>Kenapa sensor DHT22 terbaca NaN?<b>↗</b></button>
+<button><span>MQTT</span>Kenapa pesan MQTT tidak masuk?<b>↗</b></button></nav>
+</div><footer>Pertanyaan dikirim ke Groq saat layanan aktif. Riwayat hilang saat halaman dimuat ulang.</footer>
+<noscript>Aktifkan JavaScript untuk mengirim pertanyaan.</noscript></main>
+<script>
+const $=s=>document.querySelector(s), body=document.body, input=$('textarea'),form=$('form')
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+function add(parent,tag,text=''){
+ const node=document.createElement(tag)
+ node.textContent=text
+ parent.append(node)
+ return node
+}
+for(let i=-22;i<=22;i++){
+ const bar=add($('#wave'),'i')
+ bar.style.height=4+Math.round(69*Math.exp(-i*i/126)*(.24+.76*Math.cos(i*.51)**2))+'px'
+ bar.style.opacity=1-Math.abs(i)/28
+ bar.onpointerenter=()=>{if(!reduced.matches)bar.style.transform='scaleY(1.35)'}
+ bar.onpointerleave=()=>bar.style.transform=''
+}
+function theme(dark){
+ body.classList.toggle('dark',dark)
+ $('#theme').textContent=dark?'☀  Mode terang':'◐  Mode gelap'
+}
+theme(false)
+$('#theme').onclick=()=>theme(!body.classList.contains('dark'))
+$('#menu').onclick=()=>{body.classList.add('open');$('#fresh').focus()}
+function closeMenu(){body.classList.remove('open')}
+$('#shade').onclick=closeMenu
+document.onkeydown=e=>{if(e.key==='Escape'){closeMenu();input.focus()}}
+let current
+function select(thread){
+ current=thread
+ closeMenu()
+ $('#chat').replaceChildren(thread)
+ body.classList.toggle('active',!!thread.children.length)
+ for(const b of $('#history').children)b.setAttribute('aria-current',String(b.thread===thread))
+ input.value=''
+ input.style.height=''
+ $('#send').disabled=!!thread.busy
+ window.scrollTo(0,document.body.scrollHeight)
+}
+$('#fresh').onclick=$('#plus').onclick=()=>{select(document.createElement('div'));input.focus()}
+select(document.createElement('div'))
+input.oninput=()=>{input.style.height='auto';input.style.height=input.scrollHeight+'px'}
+input.onkeydown=e=>{
+ if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();form.requestSubmit()}
+}
+for(const b of document.querySelectorAll('nav button'))b.onclick=()=>{
+ input.value=b.childNodes[1].textContent
+ form.requestSubmit()
+}
+function format(el,text){
+ for(const part of text.split(/(\x60[^\x60]+\x60|\*\*[^*]+\*\*)/g)){
+  if(part.startsWith('**'))add(el,'strong',part.slice(2,-2))
+  else if(part.startsWith('\x60')&&part.length>1)add(el,'code',part.slice(1,-1))
+  else el.append(part)
+ }
+}
+form.onsubmit=async e=>{
+ e.preventDefault()
+ const q=input.value.trim(),thread=current
+ if(!q||thread.busy)return
+ if(!thread.children.length){
+  const b=document.createElement('button')
+  b.textContent=b.title=q
+  b.thread=thread
+  b.onclick=()=>select(thread)
+  $('#history').prepend(b)
+ }
+ add(thread,'article',q).className='user'
+ const box=add(thread,'article','Mencari panduan…')
+ thread.busy=true
+ select(thread)
+ try{
+  const response=await fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q})})
+  if(!response.ok)throw Error()
+  const data=await response.json()
+  box.replaceChildren()
+  add(box,'small',data.mode)
+  format(add(box,'div'),data.answer)
+  for(const d of data.docs){
+   const a=add(box,'a',d.title+' ↗')
+   a.href=d.url
+   a.target='_blank'
+   a.rel='noopener'
+   if(data.mode.startsWith('Groq')){
+    const details=add(box,'details')
+    add(details,'summary','Lihat kutipan panduan')
+    add(details,'p',d.text)
+   }
+  }
+ }catch{
+  box.textContent='Server tidak merespons. Periksa jendela IoT Debugger.'
+  add(box,'button','Coba lagi').onclick=()=>{input.value=q;form.requestSubmit()}
+ }finally{
+  thread.busy=false
+  if(thread===current){
+   $('#send').disabled=false
+   box.scrollIntoView({block:'nearest'})
+  }
+ }
+}
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" onload="if(!reduced.matches&&!current.children.length)gsap.from('#wave i',{scaleY:.2,stagger:{each:.009,from:'center'},duration:.46,ease:'power2.out'})"></script>
+<script async src="https://cdn.jsdelivr.net/npm/lenis@1.3.11/dist/lenis.min.js" onload="if(!reduced.matches){const engine=new Lenis({autoRaf:true,lerp:.25,prevent:n=>n.closest?.('textarea,aside')});window.addEventListener('pagehide',()=>engine.destroy(),{once:true});reduced.onchange=()=>engine.destroy()}"></script>
+</html>
