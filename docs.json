@@ -1,0 +1,107 @@
+[
+  {
+    "title": "Espressif · Wi-Fi STA",
+    "keys": "wifi ssid",
+    "tags": "wifi esp32 gagal terhubung koneksi jaringan ssid password",
+    "text": "Periksa SSID dan kata sandi di sketch secara lokal. Gunakan WiFi.begin(ssid, password). Pantau WiFi.status() melalui Serial Monitor dan periksa WiFi.localIP() setelah status menjadi WL_CONNECTED.",
+    "url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/api/wifi.html"
+  },
+  {
+    "title": "Espressif · Scan",
+    "keys": "wifi ssid",
+    "tags": "wifi scan daftar jaringan tidak muncul terdeteksi",
+    "text": "Aktifkan mode WIFI_STA dan jalankan WiFi.scanNetworks(). Periksa jumlah jaringan yang terdeteksi dan tampilkan WiFi.SSID(i) untuk setiap indeks hasil pemindaian.",
+    "url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/api/wifi.html"
+  },
+  {
+    "title": "Adafruit · DHTtester",
+    "keys": "dht11 dht22 dht",
+    "tags": "dht11 dht22 suhu kelembapan nan pin sensor",
+    "text": "Pasang pustaka DHT Sensor Library dan Adafruit Unified Sensor. Buka contoh DHTtester. Sesuaikan DHTPIN dengan pin data dan aktifkan satu DHTTYPE sesuai sensor DHT11 atau DHT22. Periksa hasil di Serial Monitor.",
+    "url": "https://learn.adafruit.com/dht/using-a-dhtxx-sensor-with-arduino"
+  },
+  {
+    "title": "Adafruit · HC-SR04 Pinouts",
+    "keys": "hcsr04 ultrasonik",
+    "tags": "hcsr04 ultrasonik jarak echo trig esp32 sensor",
+    "text": "Periksa jalur Trig dan Echo. Pada HC-SR04 standar, Echo memakai logika 5 V. Untuk masukan 3,3 V gunakan pembagi tegangan seperti dua resistor 10 kΩ pada panduan. Ukur durasi pulsa tinggi Echo untuk menghitung jarak.",
+    "url": "https://learn.adafruit.com/ultrasonic-sonar-distance-sensors/pinouts"
+  },
+  {
+    "title": "PubSubClient · reconnect",
+    "keys": "mqtt broker",
+    "tags": "mqtt broker koneksi gagal terhubung server",
+    "text": "Cek koneksi Wi-Fi lalu alamat dan port broker di setServer(). Periksa hasil client.connect() dan tampilkan client.state() ketika gagal. Beri jeda sebelum mencoba kembali.",
+    "url": "https://github.com/knolleary/pubsubclient/blob/master/examples/mqtt_basic/mqtt_basic.ino"
+  },
+  {
+    "title": "PubSubClient · loop",
+    "keys": "mqtt broker",
+    "tags": "mqtt subscribe publish pesan topik topic tidak masuk diterima",
+    "text": "Periksa apakah topik publish cocok dengan langganan penerima. Daftarkan callback lewat setCallback(), panggil subscribe() kembali setelah koneksi pulih dan jalankan client.loop() secara rutin.",
+    "url": "https://github.com/knolleary/pubsubclient/blob/master/examples/mqtt_basic/mqtt_basic.ino"
+  },
+  {
+    "title": "Espressif · Auto reconnect",
+    "keys": "wifi reconnect",
+    "tags": "wifi terputus otomatis putus nyambung kembali reconnect",
+    "text": "Untuk menyambung ulang setelah koneksi terputus, aktifkan WiFi.setAutoReconnect(true). Cek pengaturan dengan WiFi.getAutoReconnect(). Gunakan WiFi.reconnect() untuk mencoba kembali secara manual.",
+    "url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/api/wifi.html"
+  },
+  {
+    "title": "Espressif · Soft AP",
+    "keys": "wifi hotspot softap",
+    "tags": "hotspot access point ap",
+    "text": "Gunakan WiFi.softAP(ssid, password) untuk menyediakan jaringan dari ESP32. Periksa nilai baliknya dan gunakan WiFi.softAPIP() untuk melihat alamat IP perangkat dalam mode AP.",
+    "url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/api/wifi.html"
+  },
+  {
+    "title": "Espressif · Hostname",
+    "keys": "wifi hostname",
+    "tags": "hostname nama perangkat",
+    "text": "Atur WiFi.setHostname() sebelum memulai Wi-Fi, termasuk sebelum WiFi.mode() atau WiFi.begin(). Periksa nama melalui WiFi.getHostname().",
+    "url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/api/wifi.html"
+  },
+  {
+    "title": "Espressif · Input digital",
+    "keys": "gpio tombol pullup",
+    "tags": "gpio tombol floating acak pullup input digital",
+    "text": "Atur pin tombol sebagai INPUT_PULLUP jika rangkaian perlu pull-up internal dan pin mendukungnya. Baca digitalRead(pin). Untuk tombol yang menghubungkan pin ke GND, kondisi ditekan bernilai LOW.",
+    "url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/api/gpio.html"
+  },
+  {
+    "title": "Espressif · Output digital",
+    "keys": "gpio led",
+    "tags": "led output digital nyala mati",
+    "text": "Gunakan pin yang mendukung keluaran. Atur pinMode(pin, OUTPUT) sebelum digitalWrite(pin, HIGH) atau digitalWrite(pin, LOW). Sesuaikan level aktif dengan rangkaian LED.",
+    "url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/api/gpio.html"
+  },
+  {
+    "title": "Espressif · Tegangan",
+    "keys": "adc analog milivolt",
+    "tags": "adc analog tegangan milivolt sensor",
+    "text": "Pilih pin ADC sesuai varian board. analogRead(pin) memberi nilai mentah. Gunakan analogReadMilliVolts(pin) untuk hasil terkalibrasi dalam milivolt.",
+    "url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/api/adc.html"
+  },
+  {
+    "title": "Espressif · Resolusi",
+    "keys": "adc analog resolusi",
+    "tags": "resolusi bit rentang",
+    "text": "Periksa analogReadResolution(bits) saat rentang pembacaan tidak sesuai. Pada resolusi 12 bit nilai mentah berada pada rentang 0 sampai 4095.",
+    "url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/api/adc.html"
+  },
+  {
+    "title": "Espressif · Pin SDA dan SCL",
+    "keys": "i2c sda scl",
+    "tags": "i2c sensor pin sda scl tidak terdeteksi",
+    "text": "Periksa pin SDA dan SCL berdasarkan board. Bila menggunakan pin khusus, panggil Wire.setPins(sdaPin, sclPin) sebelum Wire.begin(). Pastikan jalur SDA dan SCL memiliki pull-up.",
+    "url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/api/i2c.html"
+  },
+  {
+    "title": "Espressif · Transmisi",
+    "keys": "i2c wire",
+    "tags": "i2c kirim data alamat error transmisi",
+    "text": "Mulai dengan Wire.beginTransmission(address). Masukkan data melalui Wire.write(), lalu periksa status Wire.endTransmission(). Nilai nol menunjukkan transmisi berhasil.",
+    "url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/api/i2c.html"
+  }
+]
